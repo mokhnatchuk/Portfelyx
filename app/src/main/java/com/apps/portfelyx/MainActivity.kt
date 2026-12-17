@@ -85,6 +85,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import coil.compose.AsyncImage
 import com.apps.portfelyx.ui.theme.PortfelyxTheme
+import kotlinx.coroutines.delay
+import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -112,6 +114,14 @@ class MainActivity : ComponentActivity() {
                     val navController = rememberNavController()
 
                     LaunchedEffect(currentCurrency) {
+                        val previousCurrency = coinListViewModel.uiState.loadedCurrency
+                        val needsNetworkSwitch = previousCurrency.isNotEmpty() &&
+                            previousCurrency != currentCurrency &&
+                            !coinListViewModel.hasCachedCatalog(currentCurrency)
+                        if (needsNetworkSwitch) {
+                            coinListViewModel.beginCurrencySwitch()
+                            delay(250)
+                        }
                         coinListViewModel.loadCoins(currentCurrency, forceReload = false)
                     }
 
@@ -225,10 +235,15 @@ fun formatChangePercentage(changePercentage: Double): String {
     if (!changePercentage.isFinite()) {
         return "0.00%"
     }
-    if (changePercentage >= 0.0) {
-        return "+%.2f%%".format(changePercentage)
+    val safeChange = if (changePercentage == 0.0) {
+        0.0
+    } else {
+        changePercentage
     }
-    return "%.2f%%".format(changePercentage)
+    if (safeChange >= 0.0) {
+        return String.format(Locale.US, "+%.2f%%", safeChange)
+    }
+    return String.format(Locale.US, "%.2f%%", safeChange)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -449,7 +464,7 @@ fun CoinListScreen(
                 onRefresh = { viewModel.refreshCoins(currency) },
                 modifier = Modifier.fillMaxSize()
             ) {
-                if (uiState.isLoading || (isWaitingForCurrency && uiState.errorMessage.isEmpty())) {
+                if (uiState.isLoading || (isWaitingForCurrency && !uiState.isRefreshing && uiState.errorMessage.isEmpty())) {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -773,7 +788,7 @@ fun CoinCard(
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     Text(
-                        text = coin.symbol.uppercase(),
+                        text = coin.symbol.uppercase(Locale.US),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,

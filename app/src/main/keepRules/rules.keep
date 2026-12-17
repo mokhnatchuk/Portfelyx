@@ -38,13 +38,48 @@
     *;
 }
 
-# Keep Retrofit CoinGeckoApi interface, suspend methods, and Kotlin default-parameter bridge
+# Keep Retrofit CoinGeckoApi interface, suspend methods, HTTP error types, and default-parameter bridge
 -keep,allowobfuscation,allowshrinking interface retrofit2.Call
 -keep,allowobfuscation,allowshrinking class retrofit2.Response
+-keep,allowobfuscation,allowshrinking class retrofit2.HttpException { *; }
+-keep,allowobfuscation,allowshrinking class kotlin.coroutines.Continuation
 
 -keep,includedescriptorclasses interface com.apps.portfelyx.CoinGeckoApi {
     <methods>;
 }
 -keep,includedescriptorclasses class com.apps.portfelyx.CoinGeckoApi$DefaultImpls {
     <methods>;
+}
+
+# Keep Jetpack DataStore Preferences and embedded Protobuf Lite messages/schemas under R8 full mode
+-keep class androidx.datastore.preferences.PreferencesProto { *; }
+-keep class androidx.datastore.preferences.PreferencesProto$** { *; }
+-keep class androidx.datastore.preferences.protobuf.GeneratedMessageLite { *; }
+-keep class androidx.datastore.preferences.protobuf.GeneratedMessageLite$** { *; }
+-keep class * extends androidx.datastore.preferences.protobuf.GeneratedMessageLite { *; }
+-keepclassmembers class * extends androidx.datastore.preferences.protobuf.GeneratedMessageLite {
+    <fields>;
+    <methods>;
+}
+-keep class androidx.datastore.preferences.protobuf.MessageSchema { *; }
+-keep class androidx.datastore.preferences.protobuf.RawMessageInfo { *; }
+-keep class androidx.datastore.preferences.protobuf.Protobuf { *; }
+-keep class androidx.datastore.preferences.protobuf.ManifestSchemaFactory { *; }
+-keep class androidx.datastore.preferences.protobuf.ManifestSchemaFactory$** { *; }
+-keep class androidx.datastore.preferences.protobuf.GeneratedMessageInfoFactory { *; }
+-keep class androidx.datastore.preferences.protobuf.MapEntryLite { *; }
+-keep class androidx.datastore.preferences.protobuf.MapEntryLite$** { *; }
+-keep class androidx.datastore.preferences.protobuf.MapFieldLite { *; }
+-keep class androidx.datastore.preferences.protobuf.UnsafeUtil { *; }
+-keep class androidx.datastore.preferences.protobuf.UnsafeUtil$** { *; }
+-keep class androidx.datastore.preferences.core.PreferencesFileSerializer { *; }
+-keep class androidx.datastore.preferences.core.PreferencesFileSerializer$** { *; }
+-dontwarn androidx.datastore.preferences.protobuf.**
+
+# Keep ViewModel constructors instantiated reflectively by ViewModelProvider
+-keepclassmembers class com.apps.portfelyx.SettingsViewModel {
+    public <init>(android.app.Application);
+}
+-keepclassmembers class com.apps.portfelyx.CoinListViewModel {
+    public <init>();
 }

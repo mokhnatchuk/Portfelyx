@@ -1,5 +1,7 @@
 package com.apps.portfelyx
 
+import java.util.Locale
+
 data class Coin(
     val id: String,
     val symbol: String,
@@ -30,14 +32,20 @@ fun coinIcon(coinId: String): Int {
 val currencySymbols = mapOf("usd" to "$", "eur" to "€", "uah" to "₴")
 
 fun formatPrice(price: Double, currency: String): String {
-    val symbol = currencySymbols[currency] ?: "$"
+    val normalizedCurrency = currency.trim().lowercase(Locale.US)
+    val symbol = currencySymbols[normalizedCurrency] ?: "$"
     if (!price.isFinite()) {
         return "${symbol}0.00"
     }
-    val rounded = if (price >= 100.0 || price <= -100.0) {
-        "%.2f".format(price)
+    val safePrice = if (price == 0.0) {
+        0.0
     } else {
-        "%.4f".format(price)
+        price
+    }
+    val rounded = if (safePrice >= 100.0 || safePrice <= -100.0) {
+        String.format(Locale.US, "%.2f", safePrice)
+    } else {
+        String.format(Locale.US, "%.4f", safePrice)
     }
     return "$symbol$rounded"
 }

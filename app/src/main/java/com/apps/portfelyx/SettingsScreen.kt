@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import java.util.Locale
 
 val currencies = listOf("usd", "eur", "uah")
 
@@ -137,7 +138,7 @@ fun SettingsScreen(
                     "usd" -> "Долар США"
                     "eur" -> "Євро"
                     "uah" -> "Українська гривня"
-                    else -> currencyOption.uppercase()
+                    else -> currencyOption.uppercase(Locale.US)
                 }
                 val currencySymbol = currencySymbols[currencyOption] ?: "$"
 
@@ -161,7 +162,7 @@ fun SettingsScreen(
                     ) {
                         RadioButton(
                             selected = isSelected,
-                            onClick = { onCurrencyChange(currencyOption) },
+                            onClick = null,
                             colors = RadioButtonDefaults.colors(
                                 selectedColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                 unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -172,7 +173,7 @@ fun SettingsScreen(
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Text(
-                                text = currencyOption.uppercase(),
+                                text = currencyOption.uppercase(Locale.US),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = primaryTextColor
                             )
